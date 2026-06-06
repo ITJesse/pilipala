@@ -474,6 +474,15 @@ class PlPlayerController {
           ),
         );
 
+    // iOS/macOS: 显式将硬解后端固定为 VideoToolbox。
+    // media_kit 默认的 hwdec=auto-safe 安全名单不一定包含 AV1，
+    // 显式指定可让 AV1(av01) 在支持的设备(A17 Pro / M3 及以后)上走硬件解码。
+    // 注意：真正生效还依赖原生 libmpv 基于 FFmpeg 7.0+ 构建(含 av1_videotoolbox)，
+    // 详见 docs/ios_av1_hardware_decode.md。无对应硬件/解码器时 mpv 会自动回退软解。
+    if (enableHA && (Platform.isIOS || Platform.isMacOS)) {
+      await pp.setProperty("hwdec", "videotoolbox");
+    }
+
     player.setPlaylistMode(looping);
 
     if (dataSource.type == DataSourceType.asset) {
